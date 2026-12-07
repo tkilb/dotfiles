@@ -1,9 +1,38 @@
 ---
-- name: Install ec (easy-conflict) mergetool
+- name: Configure git tooling (delta difftool, ec mergetool)
   hosts: localhost
   become: false
 
   tasks:
+    # --- delta (diff pager / difftool) ---
+    - name: Install git-delta (Arch Linux)
+      become: true
+      community.general.pacman:
+        name: git-delta
+        state: present
+        update_cache: true
+      when: ansible_facts['os_family'] == 'Archlinux'
+
+    - name: Install git-delta (macOS)
+      community.general.homebrew:
+        name: git-delta
+        state: present
+      when: ansible_facts['os_family'] == 'Darwin'
+
+    # delta runs `git diff --no-index` internally; git difftool exports
+    # GIT_EXTERNAL_DIFF, which makes that call recurse forever, so unset it.
+    - name: Configure delta as the global git difftool and pager settings
+      community.general.git_config:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        scope: global
+      loop:
+        - { name: diff.tool, value: delta }
+        - { name: difftool.prompt, value: "false" }
+        - { name: difftool.delta.cmd, value: 'env -u GIT_EXTERNAL_DIFF delta --paging=never "$LOCAL" "$REMOTE" | less -R' }
+        - { name: delta.side-by-side, value: "true" }
+
+    # --- ec (easy-conflict mergetool) ---
     - name: Check whether Go is installed
       ansible.builtin.command: sh -c 'command -v go'
       register: go_check

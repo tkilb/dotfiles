@@ -48,7 +48,8 @@ and never let it block, complicate, or water down an Arch/macOS change.
 - `build.sh` (linked to `~/.local/bin/ec-build`) clones the pinned
   `EC_VERSION`, applies the patch, and installs `~/.local/bin/ec`. Use
   `ec-build --stock` for the unpatched fallback and `--force` to rebuild.
-- `ansible/playbooks/shared/ec.yaml` installs Go if missing, runs the build,
+- `ansible/playbooks/shared/git.yaml` (also installs delta and sets the global
+  difftool config) installs Go if missing, runs the build,
   and sets the global git mergetool config (`~/.gitconfig` is not managed
   by `linker`). Lazygit's `M` shortcut uses that git config.
 - To upgrade: bump `EC_VERSION`, check the patch still applies, and re-run

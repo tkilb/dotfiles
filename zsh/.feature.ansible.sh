@@ -4,11 +4,12 @@ playbook() {
   local _playbook_dir="$HOME/.dotfiles/ansible/playbooks/arch"
   local _opt
 
-  while getopts "md" _opt; do
+  while getopts "dms" _opt; do
     case $_opt in
     d) _playbook_dir="$HOME/.dotfiles/ansible/playbooks/debian" ;;
     f) _playbook_dir="$HOME/.dotfiles/ansible/playbooks/fedora" ;;
     m) _playbook_dir="$HOME/.dotfiles/ansible/playbooks/mac" ;;
+    s) _playbook_dir="$HOME/.dotfiles/ansible/playbooks/shared" ;;
     esac
   done
   shift $((OPTIND - 1))
