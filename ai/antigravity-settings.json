@@ -21,6 +21,9 @@
       "command(bash ./scripts/fetch-mods.sh hugslib)",
       "write_file(/home/tylerkilburn/Git)",
       "edit_file(/home/tylerkilburn/Git)"
+    ],
+    "ask": [
+      "command(git commit)"
     ]
   },
   "statusLine": {

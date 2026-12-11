@@ -61,8 +61,11 @@ Shared, tool-agnostic AI agent config read by multiple CLI agents (GitHub
 Copilot CLI, Antigravity CLI) via `linker` symlinks — one file to maintain
 instead of per-tool duplicates.
 
-- `ai/AGENTS.md` — global agent instructions, symlinked to
-  `~/.copilot/copilot-instructions.md` and `~/.gemini/GEMINI.md`.
+- `ai/AGENTS.md` — global agent instructions for Copilot, symlinked to
+  `~/.copilot/copilot-instructions.md`.
+- `ai/GEMINI.md` — global agent instructions for Antigravity (`agy`),
+  symlinked to `~/.gemini/GEMINI.md` (diverges from `AGENTS.md` to allow
+  Conventional Commits with explicit confirmation and no AI attribution).
 - `ai/antigravity-settings.json` — Antigravity's global permissions,
   symlinked to `~/.gemini/antigravity-cli/settings.json`.
 - Copilot has no native global permissions file; global permission

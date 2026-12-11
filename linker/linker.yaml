@@ -11,8 +11,8 @@
     - steam-deck
     - work-book
 
-- name: ai/AGENTS.md
-  source: ~/.dotfiles/ai/AGENTS.md
+- name: ai/GEMINI.md
+  source: ~/.dotfiles/ai/GEMINI.md
   path: ~/.gemini/GEMINI.md
   machines:
     - linux-book
