@@ -61,7 +61,7 @@ type = "plugin_action"
 command = "synchronize-panes.broadcast"
 description = "broadcast a command to all panes in this tab"
 
-# Workspace/tab shortcuts (see SPEC.md): each focuses a workspace by number, then a tab by position (missing workspaces are created)
+# Workspace/tab shortcuts (see SPEC.md): each focuses a workspace by number, then a tab by position (missing workspaces are created; prefix+1..6 also create missing tabs in workspace 3)
 [[keys.command]]
 key = "prefix+7"
 type = "shell"
@@ -77,37 +77,37 @@ description = "focus workspace 2, tab 1"
 [[keys.command]]
 key = "prefix+1"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[0].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 1 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[0].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 1"
 
 [[keys.command]]
 key = "prefix+2"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[1].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 2 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[1].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 2"
 
 [[keys.command]]
 key = "prefix+3"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[2].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 3 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[2].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 3"
 
 [[keys.command]]
 key = "prefix+4"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[3].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 4 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[3].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 4"
 
 [[keys.command]]
 key = "prefix+5"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[4].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 5 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[4].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 5"
 
 [[keys.command]]
 key = "prefix+6"
 type = "shell"
-command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[5].tab_id // empty' | xargs -r herdr tab focus"
+command = "c=$(herdr workspace list | jq '.result.workspaces | length'); while [ \"$c\" -lt 3 ]; do herdr workspace create --focus >/dev/null; c=$((c+1)); done; w=$(herdr workspace list | jq -r '.result.workspaces[] | select(.number==3) | .workspace_id'); herdr workspace focus \"$w\"; t=$(herdr tab list --workspace \"$w\" | jq '.result.tabs | length'); while [ \"$t\" -lt 6 ]; do herdr tab create --workspace \"$w\" --no-focus >/dev/null; t=$((t+1)); done; herdr tab list --workspace \"$w\" | jq -r '.result.tabs[5].tab_id // empty' | xargs -r herdr tab focus"
 description = "focus workspace 3, tab 6"
 
 [ui]
