@@ -14,24 +14,24 @@ if [ "$MACHINE" = "linux-box" ]; then
   }
 
   mode-d() {
-    hyprctl keyword monitor "DP-1,auto"
+    hyprctl eval 'hl.monitor({ output = "DP-1", mode = "preferred", position = "auto", scale = 1, disabled = false })'
     sleep 4
-    hyprctl keyword monitor "DP-2,disable"
-    pactl set-card-profile alsa_card.usb-EDIFIER_EDIFIER_G2000_EDI00000X07-01 output:iec958-stereo
-    pactl set-default-sink alsa_output.usb-EDIFIER_EDIFIER_G2000_EDI00000X07-01.iec958-stereo
-    echo "Display mode D: Normal monitor (DP-1) enabled, Ultrawide (DP-2) disabled"
-    echo "EDIFIER G2000 set as default output"
+    hyprctl eval 'hl.monitor({ output = "DP-2", disabled = true })'
+    "$HOME/.dotfiles/hypr/scripts/audio-desktop.sh"
+    echo "Display mode D (Desktop): Normal monitor (DP-1) enabled, Ultrawide (DP-2) disabled"
+    echo "EDIFIER G2000 set as default output (80%)"
   }
 
   mode-s() {
-    hyprctl keyword monitor "DP-2,3840x1600@174.97Hz,0x0,1"
+    hyprctl eval 'hl.monitor({ output = "DP-2", mode = "3840x1600@174.97Hz", position = "0x0", scale = 1, disabled = false })'
     sleep 4
-    hyprctl keyword monitor "DP-1,disable"
+    hyprctl eval 'hl.monitor({ output = "DP-1", disabled = true })'
     sleep 2
     hyprctl dispatch workspace 1
-    pactl set-default-sink alsa_output.pci-0000_00_1f.3.analog-stereo
-    echo "Display mode S: Ultrawide (DP-2) enabled, Normal monitor (DP-1) disabled"
-    echo "Built-in analog set as default output"
+    pactl set-card-profile alsa_card.pci-0000_00_1f.3 output:analog-surround-51+input:analog-stereo
+    pactl set-default-sink alsa_output.pci-0000_00_1f.3.analog-surround-51
+    echo "Display mode S (Sim Rig): Ultrawide (DP-2) enabled, Normal monitor (DP-1) disabled"
+    echo "Built-in analog surround 5.1 set as default output"
     sleep 2
     powerprofilesctl set performance
   }

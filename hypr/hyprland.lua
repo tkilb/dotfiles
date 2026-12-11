@@ -5,6 +5,37 @@
 --------------------------------------------------------------------------------
 
 ------------------
+---- HOSTNAME ----
+------------------
+
+local function get_hostname()
+    local f = io.open("/etc/hostname", "r")
+    if f then
+        local name = f:read("*l")
+        f:close()
+        return (name or ""):match("^%s*(.-)%s*$")
+    end
+    return ""
+end
+
+local function connector_connected(name)
+    for card = 0, 4 do
+        local f = io.open(string.format("/sys/class/drm/card%d-%s/status", card, name), "r")
+        if f then
+            local status = (f:read("*l") or ""):match("^%s*(.-)%s*$")
+            f:close()
+            if status == "connected" then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local hostname = get_hostname()
+
+
+------------------
 ---- MONITORS ----
 ------------------
 
@@ -16,21 +47,39 @@ hl.monitor({
     scale    = "auto",
 })
 
--- External monitor
-hl.monitor({
-    output   = "DP-2",
-    mode     = "preferred",
-    position = "0x0",
-    scale    = "auto",
-})
+if hostname == "linux-box" then
+    -- Mode D (Desktop) default: enable DP-1 and disable simrig ultrawide (DP-2).
+    -- Only disable DP-2 when DP-1 is actually connected; otherwise fall back to auto.
+    if connector_connected("DP-1") then
+        hl.monitor({
+            output   = "DP-1",
+            mode     = "preferred",
+            position = "auto",
+            scale    = 1,
+            disabled = false,
+        })
+        hl.monitor({
+            output   = "DP-2",
+            disabled = true,
+        })
+    end
+else
+    -- External monitor
+    hl.monitor({
+        output   = "DP-2",
+        mode     = "preferred",
+        position = "0x0",
+        scale    = "auto",
+    })
 
--- Built-in display
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "preferred",
-    position = "1920x0",
-    scale    = 1.88,
-})
+    -- Built-in display
+    hl.monitor({
+        output   = "eDP-1",
+        mode     = "preferred",
+        position = "1920x0",
+        scale    = 1.88,
+    })
+end
 
 
 ---------------------
@@ -46,19 +95,6 @@ local terminal         = (home ~= "" and (home .. "/.local/bin/kitty")) or "kitt
 local browser          = "zen"
 
 
-local function get_hostname()
-    local f = io.open("/etc/hostname", "r")
-    if f then
-        local name = f:read("*l")
-        f:close()
-        return (name or ""):match("^%s*(.-)%s*$")
-    end
-    return ""
-end
-
-local hostname = get_hostname()
-
-
 -------------------
 ---- AUTOSTART ----
 -------------------
@@ -72,6 +108,7 @@ hl.on("hyprland.start", function()
 
     if hostname == "linux-box" then
         hl.exec_cmd("powerprofilesctl set performance")
+        hl.exec_cmd("bash ~/.dotfiles/hypr/scripts/audio-desktop.sh &")
     elseif hostname == "linux-book" then
         hl.exec_cmd("powerprofilesctl set power-saver")
         hl.exec_cmd("~/.dotfiles/hypr/scripts/watch-power.sh &")
