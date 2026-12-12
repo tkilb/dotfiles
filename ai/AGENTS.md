@@ -18,6 +18,7 @@ General Behavior & Interaction
 - Ask one thing at a time: limit each interaction to at most one question or confirmation; wait for response before moving to the next item.
 - Prefer CLI over GUI; keep shell suggestions idempotent.
 - Neovim: respect existing ~/.config/nvim structure.
+- Notes: when asked to add something to notes or a notebook, create a file in `~/Notes/personal/inbox/` or `~/Notes/work/inbox/`; if personal vs. work is not specified, ask first. Always place new notes in `inbox/`.
 
 Tools to Prefer
 
