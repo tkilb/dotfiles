@@ -2,6 +2,7 @@ if [ "$MACHINE" = "linux-box" ]; then
   export XDG_DATA_DIRS="/var/lib/flatpak/exports/share:$HOME/.local/share/flatpak/exports/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
   alias bs="$HOME/Programs/barony-saver/barony-saver.sh"
+  alias cpitc='nvim $HOME/.config/cpit/profiles'
   alias doom="pkill -f moltengamepad ; cd $HOME/Programs/doom && npm start"
   alias molten='pkill -f moltengamepad ; moltengamepad -n 1 --rumble'
   alias moltenc='nvim $HOME/.config/moltengamepad/profiles'
