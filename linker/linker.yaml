@@ -160,6 +160,13 @@
   machines:
     - linux-box
 
+- name: cpit
+  source: ~/.gamefiles/cpit
+  path: ~/.config/cpit
+  machines:
+    - linux-book
+    - linux-box
+
 - name: moltendriver
   source: ~/.gamefiles/moltendriver
   path: ~/.config/moltendriver
