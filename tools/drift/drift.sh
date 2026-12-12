@@ -19,6 +19,7 @@ DO_FETCH=true
 FETCH_TIMEOUT=30
 PRINT_JSON=false
 DO_PULL=false
+DO_PUSH=false
 
 usage() {
   cat <<'EOF'
@@ -34,6 +35,9 @@ Options:
   -p, --pull        Fast-forward repos that are strictly behind their upstream.
                     Skips repos that are ahead, diverged, or whose uncommitted
                     changes overlap files changed upstream.
+  -P, --push        Push repos that are strictly ahead of their tracked upstream.
+                    Skips repos that are behind, diverged, detached, or have no
+                    configured upstream branch.
   -h, --help        Show this help message
 EOF
   exit 0
@@ -41,24 +45,70 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-  -a | --all)
+  --all)
     SHOW_ALL=true
     shift
     ;;
-  -n | --no-fetch)
+  --no-fetch)
     DO_FETCH=false
     shift
     ;;
-  -t | --timeout)
+  --timeout)
+    if [[ $# -lt 2 ]]; then
+      echo "Option $1 requires an argument" >&2
+      exit 1
+    fi
     FETCH_TIMEOUT="$2"
     shift 2
     ;;
-  -p | --pull)
+  --timeout=*)
+    FETCH_TIMEOUT="${1#*=}"
+    shift
+    ;;
+  --pull)
     DO_PULL=true
     shift
     ;;
-  -h | --help)
+  --push)
+    DO_PUSH=true
+    shift
+    ;;
+  --help)
     usage
+    ;;
+  -[!-]*)
+    # Unpack bundled short flags (e.g. -pP, -apP, -t10)
+    flags="${1#-}"
+    shift
+    i=0
+    while [[ $i -lt ${#flags} ]]; do
+      flag="${flags:$i:1}"
+      case "$flag" in
+      a) SHOW_ALL=true ;;
+      n) DO_FETCH=false ;;
+      p) DO_PULL=true ;;
+      P) DO_PUSH=true ;;
+      h) usage ;;
+      t)
+        rest="${flags:$((i + 1))}"
+        if [[ -n "$rest" ]]; then
+          FETCH_TIMEOUT="$rest"
+          break
+        elif [[ $# -gt 0 ]]; then
+          FETCH_TIMEOUT="$1"
+          shift
+        else
+          echo "Option -t requires an argument" >&2
+          exit 1
+        fi
+        ;;
+      *)
+        echo "Unknown option: -$flag" >&2
+        usage
+        ;;
+      esac
+      i=$((i + 1))
+    done
     ;;
   *)
     echo "Unknown option: $1" >&2
@@ -185,6 +235,35 @@ pull_behind_repo() {
   fi
 }
 
+# Push a repo that is strictly ahead of its configured upstream.
+# Args: repo ahead_count has_tracked_upstream
+# Prints the resulting sync string. Never force-pushes or publishes untracked branches.
+push_ahead_repo() {
+  local repo="$1" ahead="$2" has_tracked_upstream="$3"
+
+  if [[ "$has_tracked_upstream" != "true" ]]; then
+    echo "ahead (+${ahead}), skipped: no upstream"
+    return
+  fi
+
+  local push_ok=false
+  if command -v timeout >/dev/null 2>&1; then
+    if timeout "$FETCH_TIMEOUT" git -C "$repo" push >/dev/null 2>&1; then
+      push_ok=true
+    fi
+  else
+    if git -C "$repo" push >/dev/null 2>&1; then
+      push_ok=true
+    fi
+  fi
+
+  if [[ "$push_ok" == "true" ]]; then
+    echo "pushed (+${ahead})"
+  else
+    echo "ahead (+${ahead}), push failed"
+  fi
+}
+
 # Collect audit records
 # Format stored per item in temp file:
 # PATH|BRANCH|COMMIT_STATE_DISPLAY|SYNC_DISPLAY|HAS_DRIFT|STATUS_TYPE
@@ -269,8 +348,11 @@ for repo in "${REPOS[@]}"; do
     sync_str="no origin"
   else
     # Check upstream
+    has_tracked_upstream=false
     upstream="$(git -C "$repo" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
-    if [[ -z "$upstream" ]]; then
+    if [[ -n "$upstream" ]]; then
+      has_tracked_upstream=true
+    else
       # No upstream tracked branch
       # Check if origin has matching branch
       if git -C "$repo" rev-parse --verify "origin/$branch" >/dev/null 2>&1; then
@@ -292,6 +374,9 @@ for repo in "${REPOS[@]}"; do
       elif [[ "$ahead" -gt 0 ]]; then
         has_sync_drift=true
         sync_str="ahead (+${ahead})"
+        if [[ "$DO_PUSH" == "true" ]]; then
+          sync_str="$(push_ahead_repo "$repo" "$ahead" "$has_tracked_upstream")"
+        fi
       elif [[ "$behind" -gt 0 ]]; then
         has_sync_drift=true
         sync_str="behind (-${behind})"
@@ -387,6 +472,8 @@ while IFS='|' read -r r_path r_branch r_commit_state r_sync r_drift r_status; do
     color_sync="${C_ORANGE}"
   elif [[ "$r_sync" =~ ^ahead ]]; then
     color_sync="${C_BLUE}"
+  elif [[ "$r_sync" =~ ^pushed ]]; then
+    color_sync="${C_GREEN}"
   elif [[ "$r_sync" =~ ^pulled ]]; then
     color_sync="${C_GREEN}"
   elif [[ "$r_sync" =~ ^behind ]]; then
