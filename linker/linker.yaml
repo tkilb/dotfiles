@@ -225,8 +225,8 @@
   machines:
     - linux-box
 
-- name: syncer
-  path: ~/.config/syncer
+- name: drift
+  path: ~/.config/drift
   machines:
     - linux-book
     - linux-box

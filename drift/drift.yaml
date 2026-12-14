@@ -1,0 +1,56 @@
+# Drift repository manifest
+#
+# Read by drift (scan list) and linker (clones entries that have an origin).
+#   path:     repo location; a trailing /* scans every directory one level below
+#   origin:   optional; linker clones it when the path is missing or empty
+#   machines: optional; omit for every machine
+
+# MACHINE references:
+#   linux-book | linux-box | pi-server | steam-deck | work-book
+
+- path: ~/.dotfiles
+  origin: git@github.com:tkilb/dotfiles.git
+
+- path: ~/.gamefiles
+  origin: git@github.com:tkilb/gamefiles.git
+  machines:
+    - linux-book
+    - linux-box
+    - steam-deck
+
+- path: ~/Git/*
+
+- path: ~/Notes/nvim
+  origin: git@github.com:tkilb/notes-nvim.git
+  machines:
+    - linux-book
+    - linux-box
+    - work-book
+
+- path: ~/Notes/personal
+  origin: git@github.com:tkilb/notes-personal.git
+  machines:
+    - linux-book
+    - linux-box
+    - steam-deck
+    - work-book
+
+- path: ~/Notes/tech
+  origin: git@github.com:tkilb/notes-tech.git
+  machines:
+    - linux-book
+    - linux-box
+    - work-book
+
+# Work repos: scanned by drift, set up manually (no origin)
+- path: ~/Notes/work
+  machines:
+    - work-book
+
+- path: ~/.config/alfred
+  machines:
+    - work-book
+
+- path: ~/.config/dotfiles-work
+  machines:
+    - work-book

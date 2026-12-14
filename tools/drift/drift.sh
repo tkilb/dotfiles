@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 #
-# drift - Check git repository status and divergence across ~/.dotfiles, ~/.gamefiles, ~/Git/*, and ~/Notes/*
+# drift - Check git repository status and divergence across the repos listed in drift.yaml
 #
 
 set -euo pipefail
+
+# Load environment variables (MACHINE) from ~/.profile if it exists
+if [[ -f ~/.profile ]]; then
+  source ~/.profile
+fi
 
 # Self-symlink to ~/.local/bin/drift if not already present
 SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
@@ -12,6 +17,20 @@ if [[ ! -e "$BIN_SYMLINK" ]]; then
   mkdir -p "$HOME/.local/bin"
   ln -sf "$SCRIPT_PATH" "$BIN_SYMLINK"
 fi
+
+# Resolve symlink to get actual script location
+SCRIPT_REAL_PATH="$SCRIPT_PATH"
+if [[ -L "${BASH_SOURCE[0]}" ]]; then
+  SCRIPT_REAL_PATH="$(readlink "${BASH_SOURCE[0]}")"
+  if [[ "$SCRIPT_REAL_PATH" != /* ]]; then
+    SCRIPT_REAL_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && cd "$(dirname "$SCRIPT_REAL_PATH")" && pwd)/$(basename "$SCRIPT_REAL_PATH")"
+  fi
+fi
+SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_REAL_PATH")" && pwd)"
+DOTFILES_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+# shellcheck source=config.sh
+source "$SCRIPT_DIR/config.sh"
 
 # Options & defaults
 SHOW_ALL=false
@@ -25,8 +44,8 @@ usage() {
   cat <<'EOF'
 Usage: drift [OPTIONS]
 
-Audit git repositories across ~/.dotfiles, ~/.gamefiles, ~/Git/, and ~/Notes/ (1 level deep)
-for uncommitted changes and divergence from remote origin.
+Audit the git repositories listed in drift.yaml (~/.config/drift/drift.yaml, falling back
+to the dotfiles copy) for uncommitted changes and divergence from remote origin.
 
 Options:
   -a, --all         Show all scanned repositories (default: only show repos with drift)
@@ -142,32 +161,38 @@ else
   C_CYAN=""
 fi
 
-# Discover repositories
+# Discover repositories from drift.yaml (machine-filtered)
 REPOS=()
 
-# 1. ~/.dotfiles
-if [[ -d "$HOME/.dotfiles/.git" ]]; then
-  REPOS+=("$HOME/.dotfiles")
+add_repo() {
+  local candidate="$1" existing
+  for existing in "${REPOS[@]+"${REPOS[@]}"}"; do
+    [[ "$existing" == "$candidate" ]] && return
+  done
+  REPOS+=("$candidate")
+}
+
+CONFIG_FILE="$(drift_config_file "$DOTFILES_DIR")"
+if [[ -z "$CONFIG_FILE" ]]; then
+  echo "Error: drift.yaml not found at ~/.config/drift/drift.yaml or $DOTFILES_DIR/drift/drift.yaml" >&2
+  exit 1
 fi
 
-# 2. ~/.gamefiles (optional - ignore if DNE)
-if [[ -d "$HOME/.gamefiles/.git" ]]; then
-  REPOS+=("$HOME/.gamefiles")
-fi
-
-# 3. ~/Git/ and ~/Notes/ (flat 1-level deep)
-for parent in "$HOME/Git" "$HOME/Notes"; do
-  if [[ -d "$parent" ]]; then
-    # Nullglob to avoid literal wildcard if empty
-    shopt -s nullglob
-    for dir in "$parent"/*; do
-      if [[ -d "$dir" ]]; then
-        REPOS+=("$dir")
-      fi
-    done
-    shopt -u nullglob
+while IFS='|' read -r entry_path _; do
+  if [[ "$entry_path" == */\* ]]; then
+    # Glob entry: every directory one level below the parent
+    parent="${entry_path%/\*}"
+    if [[ -d "$parent" ]]; then
+      shopt -s nullglob
+      for dir in "$parent"/*; do
+        [[ -d "$dir" ]] && add_repo "$dir"
+      done
+      shopt -u nullglob
+    fi
+  elif [[ -d "$entry_path/.git" ]]; then
+    add_repo "$entry_path"
   fi
-done
+done < <(drift_config_entries "$CONFIG_FILE")
 
 if [[ ${#REPOS[@]} -eq 0 ]]; then
   echo -e "${C_YELLOW}No git repositories found to inspect.${C_RESET}"

@@ -26,19 +26,24 @@ and never let it block, complicate, or water down an Arch/macOS change.
   `$HOME`), `machines` (which machines the entry applies to).
 - `~/.local/bin/linker` walks the manifest and replaces whatever's at each
   `path` with a symlink to `source`.
-- Re-run `linker` after editing `linker.yaml`, cloning fresh, or adding a
+- Re-run `linker` after editing `linker.yaml` or `drift.yaml`, cloning fresh, or adding a
   managed file — edits to already-linked files don't need a re-run.
 - One `source` can back multiple destinations (e.g. `ai/AGENTS.md` links to
   both Copilot's and Antigravity's global config paths).
 
-## `syncer/`
+## `drift/`
 
-- `syncer/syncer.yaml` schedules (cron) pull/push for this repo and a few
-  others (`alfred`, `dotfiles-work`), scoped per-entry via `machines`.
-- `syncer/syncer.log` and `syncer/state/` are runtime artifacts — ignore
-  when reviewing config changes.
-- Independent from linker: syncer keeps the repo itself updated across
-  machines; linker keeps symlinks into the repo updated on each machine.
+- `drift/drift.yaml` is the repo manifest: `path` (a trailing `/*` scans
+  children one level deep), optional `origin`, optional `machines`. Linked to
+  `~/.config/drift` via `linker.yaml`.
+- `drift` reads it as its scan list. `linker` clones every entry that has an
+  `origin` and a missing or empty path, before it creates symlinks. It warns
+  and skips non-empty non-repos, leaves repos with a different origin alone
+  (`origin mismatch`), and exits zero when a clone fails (the table shows it).
+- Entries without an `origin` (work repos such as `alfred`) are scan-only.
+- Syncing is manual: `drift -p` fast-forwards, `drift -P` pushes. There is no
+  cron job; `syncer` was retired.
+- Tests: `bash tools/drift/tests/test-*.sh`, `bash tools/linker/tests/test-clone.sh`.
 
 ## `tools/ec/`
 
