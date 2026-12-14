@@ -167,6 +167,13 @@
     - linux-book
     - linux-box
 
+- name: cpit-hud
+  source: ~/.gamefiles/cpit-hud
+  path: ~/.config/cpit-hud
+  machines:
+    - linux-book
+    - linux-box
+
 - name: moltendriver
   source: ~/.gamefiles/moltendriver
   path: ~/.config/moltendriver
