@@ -57,6 +57,23 @@ check "unlisted machine only gets unscoped entries" \
   $'/home/t/Quoted|git@github.com:tkilb/quoted.git\n/home/t/Open|' \
   "$(drift_config_entries "$T/drift.yaml")"
 
+cat >"$T/alias.yaml" <<'YAML'
+- path: ~/Notes/personal
+  origin: git@github.com-alias:tkilb/n.git
+  machines:
+    - work-book
+- path: ~/Notes/personal
+  origin: git@github.com:tkilb/n.git
+  machines:
+    - linux-box
+YAML
+MACHINE=work-book
+check "same path, per-machine origin (work-book)" \
+  "/home/t/Notes/personal|git@github.com-alias:tkilb/n.git" "$(drift_config_entries "$T/alias.yaml")"
+MACHINE=linux-box
+check "same path, per-machine origin (linux-box)" \
+  "/home/t/Notes/personal|git@github.com:tkilb/n.git" "$(drift_config_entries "$T/alias.yaml")"
+
 MACHINE=""
 check "unset MACHINE returns every entry" "5" \
   "$(drift_config_entries "$T/drift.yaml" | wc -l | tr -d ' ')"

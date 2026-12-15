@@ -27,13 +27,18 @@
     - linux-box
     - work-book
 
+# work-book reaches the personal account through an SSH host alias
+- path: ~/Notes/personal
+  origin: git@github.com-personal-notes:tkilb/notes-personal.git
+  machines:
+    - work-book
+
 - path: ~/Notes/personal
   origin: git@github.com:tkilb/notes-personal.git
   machines:
     - linux-book
     - linux-box
     - steam-deck
-    - work-book
 
 - path: ~/Notes/tech
   origin: git@github.com:tkilb/notes-tech.git
