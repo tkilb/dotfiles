@@ -11,8 +11,8 @@
     - steam-deck
     - work-book
 
-- name: ai/GEMINI.md
-  source: ~/.dotfiles/ai/GEMINI.md
+- name: ai/AGENTS.md (antigravity)
+  source: ~/.dotfiles/ai/AGENTS.md
   path: ~/.gemini/GEMINI.md
   machines:
     - linux-book

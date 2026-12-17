@@ -1,4 +1,4 @@
-Global Copilot Instructions
+Global Agent Instructions
 
 Human-in-the-Loop
 
