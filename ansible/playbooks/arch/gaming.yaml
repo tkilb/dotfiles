@@ -32,7 +32,7 @@
     - name: Mount gaming drive on boot
       ansible.posix.mount:
         path: /mnt/gaming
-        src: UUID=71120adf-28c2-42b3-bd44-363eacda02af
+        src: LABEL=gaming
         fstype: ext4
         opts: defaults,noatime
         state: mounted
