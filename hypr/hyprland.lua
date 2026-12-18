@@ -203,6 +203,11 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,
         disable_hyprland_logo   = false,
+        vrr                     = 2, -- Fullscreen only (active on VRR-capable displays)
+    },
+
+    render = {
+        direct_scanout = 2, -- Fullscreen games only (bypasses compositor)
     },
 
     input = {
