@@ -3,6 +3,7 @@ if [ "$MACHINE" = "linux-box" ]; then
 
   alias bs="$HOME/Programs/barony-saver/barony-saver.sh"
   alias cpitc='nvim $HOME/.config/cpit/profiles'
+  alias cpith='$HOME/.gamefiles/cpit-hud/restart-hud.sh'
   alias doom="pkill -f moltengamepad ; cd $HOME/Programs/doom && npm start"
   alias molten='pkill -f moltengamepad ; moltengamepad -n 1 --rumble'
   alias moltenc='nvim $HOME/.config/moltengamepad/profiles'
