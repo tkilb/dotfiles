@@ -19,8 +19,10 @@ if [ "$MACHINE" = "linux-box" ]; then
     sleep 4
     hyprctl eval 'hl.monitor({ output = "DP-2", disabled = true })'
     "$HOME/.dotfiles/hypr/scripts/audio-desktop.sh"
+    "$HOME/.dotfiles/hypr/scripts/discord-audio.sh" d
     echo "Display mode D (Desktop): Normal monitor (DP-1) enabled, Ultrawide (DP-2) disabled"
     echo "EDIFIER G2000 set as default output (80%)"
+    echo "Discord: Fifine mic + Edifier speakers"
   }
 
   mode-s() {
@@ -33,6 +35,8 @@ if [ "$MACHINE" = "linux-box" ]; then
     pactl set-default-sink alsa_output.pci-0000_00_1f.3.analog-surround-51
     echo "Display mode S (Sim Rig): Ultrawide (DP-2) enabled, Normal monitor (DP-1) disabled"
     echo "Built-in analog surround 5.1 set as default output"
+    "$HOME/.dotfiles/hypr/scripts/discord-audio.sh" s
+    echo "Discord: Razer mic + Razer headphones"
     sleep 2
     powerprofilesctl set performance
   }
