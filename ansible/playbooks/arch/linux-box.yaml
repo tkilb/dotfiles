@@ -124,3 +124,6 @@
       ansible.builtin.command:
         cmd: mkinitcpio -P
       listen: Regenerate initramfs
+
+- name: Import Thrustmaster T-LCM Sim Pedals USB fix
+  ansible.builtin.import_playbook: tlcm-pedals.yaml

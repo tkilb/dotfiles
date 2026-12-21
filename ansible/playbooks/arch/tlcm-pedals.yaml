@@ -1,0 +1,82 @@
+---
+- name: Configure Thrustmaster T-LCM Sim Pedals USB Boot Reliability
+  hosts: localhost
+  become: true
+
+  tasks:
+    - name: Enable usbcore.old_scheme_first=1 in GRUB for 8-byte initial descriptor read
+      ansible.builtin.replace:
+        path: /etc/default/grub
+        regexp: '^(GRUB_CMDLINE_LINUX_DEFAULT=")((?:(?!usbcore\.old_scheme_first=1).)*?)"'
+        replace: '\1usbcore.old_scheme_first=1 \2"'
+      notify: Update GRUB
+
+    - name: Normalize existing usbcore.quirks for Thrustmaster T-LCM in GRUB
+      ansible.builtin.replace:
+        path: /etc/default/grub
+        regexp: 'usbcore\.quirks=044f:b371:(?!gn\b)[a-z]+'
+        replace: 'usbcore.quirks=044f:b371:gn'
+      notify: Update GRUB
+
+    - name: Enable usbcore.quirks=044f:b371:gn (DELAY_INIT + DELAY_CTRL_MSG) in GRUB
+      ansible.builtin.replace:
+        path: /etc/default/grub
+        regexp: '^(GRUB_CMDLINE_LINUX_DEFAULT=")((?:(?!usbcore\.quirks=044f:b371:gn).)*?)"'
+        replace: '\1usbcore.quirks=044f:b371:gn \2"'
+      notify: Update GRUB
+
+    - name: Normalize existing usbhid.quirks for Thrustmaster T-LCM in GRUB
+      ansible.builtin.replace:
+        path: /etc/default/grub
+        regexp: 'usbhid\.quirks=0x044f:0xb371:0x(?!0408\b)[0-9a-fA-F]+'
+        replace: 'usbhid.quirks=0x044f:0xb371:0x0408'
+      notify: Update GRUB
+
+    - name: Enable usbhid.quirks=0x044f:0xb371:0x0408 (ALWAYS_POLL + NOGET) in GRUB
+      ansible.builtin.replace:
+        path: /etc/default/grub
+        regexp: '^(GRUB_CMDLINE_LINUX_DEFAULT=")((?:(?!usbhid\.quirks=0x044f:0xb371:0x0408).)*?)"'
+        replace: '\1usbhid.quirks=0x044f:0xb371:0x0408 \2"'
+      notify: Update GRUB
+
+    - name: Apply usbcore runtime parameters immediately for current session
+      ansible.builtin.shell:
+        cmd: |
+          echo Y > /sys/module/usbcore/parameters/old_scheme_first
+          echo "044f:b371:gn" > /sys/module/usbcore/parameters/quirks
+      changed_when: false
+
+    - name: Ensure udev rules directory exists
+      ansible.builtin.file:
+        path: /etc/udev/rules.d
+        state: directory
+        mode: "0755"
+
+    - name: Install udev rules to disable USB autosuspend and set joystick permissions for T-LCM
+      ansible.builtin.copy:
+        dest: /etc/udev/rules.d/71-tlcm-pedals.rules
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Thrustmaster T-LCM Sim Pedals (044f:b371)
+          # Prevent USB runtime autosuspend so the MCU never stalls while idle
+          ACTION=="add|change", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="044f", ATTR{idProduct}=="b371", ATTR{power/control}="on"
+
+          # Classify 3-axis/0-button pedals as a joystick and grant seat uaccess ACLs (runs before 73-seat-late.rules)
+          ACTION=="add|change", SUBSYSTEM=="input", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b371", ENV{ID_INPUT_JOYSTICK}="1", ENV{ID_INPUT_ACCELEROMETER}="", TAG+="uaccess"
+          ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b371", TAG+="uaccess"
+      notify: Reload udev
+
+  handlers:
+    - name: Update GRUB
+      ansible.builtin.command:
+        cmd: grub-mkconfig -o /boot/grub/grub.cfg
+      changed_when: true
+      listen: Update GRUB
+
+    - name: Reload udev
+      ansible.builtin.shell:
+        cmd: udevadm control --reload && udevadm trigger --action=change --subsystem-match=usb --subsystem-match=input --subsystem-match=hidraw
+      changed_when: true
+      listen: Reload udev
