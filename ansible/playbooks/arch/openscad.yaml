@@ -3,11 +3,20 @@
   hosts: localhost
   become: true # Necessary to run with root privileges
   tasks:
-    - name: Install OpenSCAD
+    # The repo package is stuck at the 2021.01 stable release. The AUR snapshot
+    # AppImage tracks upstream development snapshots and conflicts with it.
+    - name: Remove stale repo OpenSCAD (2021.01)
       community.general.pacman:
         name: openscad
+        state: absent
+
+    - name: Install OpenSCAD snapshot (AppImage)
+      yay:
+        name: openscad-snapshot-appimage
         state: present
-        update_cache: true
+      become: true
+      become_user: yay_builder
+      become_method: sudo
 
     - name: Install Zathura and PDF engine (Required by openscad.nvim for manual/cheatsheets)
       community.general.pacman:
