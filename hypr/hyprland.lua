@@ -258,6 +258,7 @@ hl.bind(MAIN_MOD .. " + backslash", hl.dsp.layout("togglesplit"))
 hl.bind(RIGHT_CORNER .. " + F",     hl.dsp.window.fullscreen())
 hl.bind(RIGHT_CORNER .. " + R",     hl.dsp.exec_cmd("sh -c 'pkill waybar; setsid waybar >/dev/null 2>&1 &'"))
 hl.bind("ALT + SPACE",              hl.dsp.exec_cmd(launcher))
+hl.bind("F12",                      hl.dsp.exec_cmd("sh -c '~/bin/ot-center'"))  -- opentrack: re-center head tracking
 -- hl.bind(MAIN_MOD .. " + P",      hl.dsp.window.pseudo())
 -- hl.bind(MAIN_MOD .. " + J",      hl.dsp.layout("togglesplit"))
 
