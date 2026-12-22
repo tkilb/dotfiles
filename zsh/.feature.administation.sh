@@ -21,7 +21,7 @@ alias dotfiles="cd ~/.dotfiles"
 # Arch Specific
 ##################################################
 if [[ "$MACHINE" =~ ^(linux-book|linux-box)$ ]]; then
-  alias system-update="yay -Syyuu --noconfirm"
+  alias system-update="yay -Syyuu --noconfirm --sudoloop --cleanmenu=false --diffmenu=false --editmenu=false --noremovemake"
 
   # NAS Backups
   alias mount-onsite-backup="sudo mkdir -p /mnt/onsite-backup && sudo mount /dev/disk/by-label/onsite-backup /mnt/onsite-backup"
@@ -34,13 +34,13 @@ fi
 # Debian Specific
 ##################################################
 if [[ "$MACHINE" = "pi-server" ]]; then
-  alias system-update="sudo apt update && sudo apt upgrade -y && (command -v brew &>/dev/null && brew update && brew upgrade || true)"
+  alias system-update="sudo apt update && sudo DEBIAN_FRONTEND=noninteractive apt upgrade -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold && (command -v brew &>/dev/null && brew update && HOMEBREW_NO_ASK=1 brew upgrade || true)"
 fi
 
 ##################################################
 # Mac Specific
 ##################################################
 if [[ "$MACHINE" = "work-book" ]]; then
-  alias system-update="brew update && brew outdated && brew upgrade"
+  alias system-update="brew update && brew outdated && HOMEBREW_NO_ASK=1 brew upgrade"
 fi
 
