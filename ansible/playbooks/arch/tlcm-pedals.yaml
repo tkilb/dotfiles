@@ -68,6 +68,24 @@
           ACTION=="add|change", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="044f", ATTRS{idProduct}=="b371", TAG+="uaccess"
       notify: Reload udev
 
+    - name: Install sleep hook to power-cycle the T-LCM USB port after resume
+      ansible.builtin.copy:
+        dest: /usr/lib/systemd/system-sleep/tlcm-pedals
+        owner: root
+        group: root
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Software replug: the pedals can stay enumerated but send nothing after resume.
+          [ "$1" = post ] || exit 0
+          for dev in /sys/bus/usb/devices/*; do
+            [ "$(cat "$dev/idVendor" 2>/dev/null):$(cat "$dev/idProduct" 2>/dev/null)" = "044f:b371" ] || continue
+            port=$(readlink -f "$dev/port")
+            echo 1 > "$port/disable"
+            sleep 3
+            echo 0 > "$port/disable"
+          done
+
   handlers:
     - name: Update GRUB
       ansible.builtin.command:
