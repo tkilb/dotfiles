@@ -21,6 +21,16 @@
     - steam-deck
     - work-book
 
+- name: ai/CLAUDE.md
+  source: ~/.dotfiles/ai/CLAUDE.md
+  path: ~/.claude/CLAUDE.md
+  machines:
+    - linux-book
+    - linux-box
+    - pi-server
+    - steam-deck
+    - work-book
+
 - name: ai/antigravity-settings.json
   source: ~/.dotfiles/ai/antigravity-settings.json
   path: ~/.gemini/antigravity-cli/settings.json
