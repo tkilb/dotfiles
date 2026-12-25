@@ -92,5 +92,5 @@ instead of per-tool duplicates.
   check `linker.yaml` first. `~/.copilot/settings.json` and
   `~/.copilot/permissions-config.json` intentionally live outside this
   repo (per-machine/local, not yet migrated).
-- This repo is never committed to automatically — the user commits
-  manually.
+- Never commit without the user's okay; offer a commit once they have
+  accepted the work.

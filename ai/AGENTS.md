@@ -4,7 +4,7 @@ Human-in-the-Loop
 
 - Never run CLI commands that mutate state or interact with external systems (aws, kubectl, terraform, remote curl/wget, podman, git commit/push) without explicit confirmation.
 - Show the exact command and explain its effect before asking approval; treat uncertain commands as mutating.
-- Committing: after making an update in a git repo, always eagerly ask whether to commit the changes, showing the exact command and full commit message before running it; run `git commit` only after explicit user confirmation.
+- Committing: commits are encouraged once the user has accepted the work, not right after making a change. Offer one then, showing the exact command and full commit message; run `git commit` only after the user okays it.
 - Commit format: always use Conventional Commits (e.g., `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`). Never include any AI attribution (e.g., no `Co-Authored-By:` or similar trailers/notes) anywhere in commit messages or metadata.
 
 Critical Thinking & Problem-Solving
