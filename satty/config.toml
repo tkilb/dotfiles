@@ -1,0 +1,3 @@
+[general]
+# satty owns its clipboard and loses it on exit; wl-copy keeps serving it
+copy-command = "wl-copy"

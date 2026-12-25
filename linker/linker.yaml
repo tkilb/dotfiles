@@ -301,6 +301,18 @@
     - steam-deck
     - work-book
 
+- name: satty
+  path: ~/.config/satty
+  machines:
+    - linux-book
+    - linux-box
+
+- name: swaync
+  path: ~/.config/swaync
+  machines:
+    - linux-book
+    - linux-box
+
 - name: waybar
   path: ~/.config/waybar
   machines:

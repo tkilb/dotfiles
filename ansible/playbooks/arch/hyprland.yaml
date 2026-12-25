@@ -37,6 +37,19 @@
         state: present
         update_cache: true
 
+    - name: Install Screenshot and Screen Recording Tools
+      community.general.pacman:
+        name:
+          - grim
+          - slurp
+          - satty
+          - gpu-screen-recorder
+          - wl-clipboard
+          - libnotify
+          - jq
+        state: present
+        update_cache: true
+
     - name: Install Sway Notification Center
       community.general.pacman:
         name:
